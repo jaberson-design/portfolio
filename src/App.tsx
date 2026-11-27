@@ -132,7 +132,6 @@ export function App() {
       <Intro open={introOpen === true} onClose={() => setIntroOpen(false)} />
       {introOpen === false && view && (
         <ProjectOverlay
-          key={view.project.slug}
           project={view.project}
           open={view.open}
           onClose={requestClose}

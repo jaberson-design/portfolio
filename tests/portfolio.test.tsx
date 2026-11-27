@@ -61,12 +61,17 @@ test('Next Project opens the other case study and Close restores the original ca
   const original = screen.getByRole('link', { name: 'Open Muvi CMS' });
   await user.click(original);
   const cms = await screen.findByRole('dialog', { name: 'Transforming the Muvi CMS Experience' });
+  cms.scrollTop = 500;
   await user.click(within(cms).getByRole('link', { name: /Next Project/ }));
 
   const website = await screen.findByRole('dialog', { name: 'Redefining the Future of Video Streaming' });
+  const close = within(website).getByRole('button', { name: 'Close' });
   expect(location.pathname).toBe('/projects/muvi-website/');
+  expect(website).toBe(cms);
+  expect(website.scrollTop).toBe(0);
+  expect(document.activeElement).toBe(close);
   expect(within(website).getByRole('link', { name: /Next Project/ }).getAttribute('href')).toBe('/projects/muvi-cms/');
-  await user.click(within(website).getByRole('button', { name: 'Close' }));
+  await user.click(close);
 
   await waitFor(() => {
     expect(screen.queryByRole('dialog')).toBeNull();

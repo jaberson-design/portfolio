@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@ui-sdk/react/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@ui-sdk/react/dialog';
 import {
@@ -155,17 +156,76 @@ interface OverlayProps {
 }
 
 export function ProjectOverlay({ project, open, onClose, onClosed, onNextProject }: OverlayProps) {
-  const [controller] = useState(createCarouselController);
+  const controller = useMemo(() => createCarouselController(), [project.slug]);
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const curtain = useRef<HTMLDivElement>(null);
+  const wipe = useRef<Animation | null>(null);
+  const previousProject = useRef(project.slug);
   const isGallery = project.type === 'Project';
+
+  const cancelWipe = useCallback(() => {
+    const animation = wipe.current;
+    wipe.current = null;
+    animation?.cancel();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (open) return cancelWipe;
+  }, [open, cancelWipe]);
+
+  useLayoutEffect(() => {
+    if (previousProject.current === project.slug) return;
+    previousProject.current = project.slug;
+    if (dialog.current) dialog.current.scrollTop = 0;
+    close.current?.focus({ preventScroll: true });
+  }, [project.slug]);
+
+  async function switchProject(next: Project) {
+    if (wipe.current) return;
+    const panel = curtain.current;
+    if (!panel?.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onNextProject(next);
+      return;
+    }
+
+    const from = window.location.href;
+    const cover = panel.animate(
+      { transform: ['translateX(-100%)', 'translateX(0)'] },
+      { duration: 260, easing: 'cubic-bezier(.7, 0, .84, .45)', fill: 'forwards' },
+    );
+    wipe.current = cover;
+    await cover.finished.catch(() => undefined);
+    if (wipe.current !== cover) return;
+    if (window.location.href !== from) {
+      cancelWipe();
+      return;
+    }
+
+    flushSync(() => onNextProject(next));
+    const reveal = panel.animate(
+      { transform: ['translateX(0)', 'translateX(100%)'] },
+      { duration: 460, easing: 'cubic-bezier(.16, 1, .3, 1)' },
+    );
+    wipe.current = reveal;
+    cover.cancel();
+    await reveal.finished.catch(() => undefined);
+    if (wipe.current === reveal) wipe.current = null;
+  }
 
   return (
     <Dialog
       open={open}
       closeOnOutsidePress={false}
-      onOpenChange={(next) => { if (!next) onClose(); }}
+      onOpenChange={(next) => {
+        if (next) return;
+        cancelWipe();
+        onClose();
+      }}
       onOpenChangeComplete={(next) => { if (!next) onClosed(); }}
     >
       <DialogContent
+        ref={dialog}
         id="project-dialog"
         className="project-dialog"
         initialFocus=".close"
@@ -179,8 +239,11 @@ export function ProjectOverlay({ project, open, onClose, onClosed, onNextProject
           else controller.next(options);
         }}
       >
-        <DialogClose className="close">Close <Icon name="close" /></DialogClose>
-        {isGallery ? <Gallery project={project} controller={controller} onClose={onClose} /> : <Study project={project} onNextProject={onNextProject} />}
+        <DialogClose ref={close} className="close">Close <Icon name="close" /></DialogClose>
+        {isGallery
+          ? <Gallery key={project.slug} project={project} controller={controller} onClose={onClose} />
+          : <Study key={project.slug} project={project} onNextProject={switchProject} />}
+        <div className="project-curtain" ref={curtain} aria-hidden="true" />
       </DialogContent>
     </Dialog>
   );

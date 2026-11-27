@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="51.1474" height="26.5" viewBox="0 0 51.1474 26.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon">
+<rect id="Rect" y="6.14746e-07" width="12.5139" height="26.5" fill="url(#paint0_linear_0_61)"/>
+<path id="Ellip" d="M11.4932 17.6667C13.836 17.6667 16.0828 16.736 17.7393 15.0794C19.3959 13.4229 20.3266 11.1761 20.3266 8.83334C20.3266 6.49059 19.3959 4.2438 17.7394 2.58722C16.0828 0.930653 13.836 4.56149e-07 11.4932 0L11.4932 8.83333L11.4932 17.6667Z" fill="url(#paint1_linear_0_61)"/>
+<path id="Vect" d="M32.103 3.86117e-07H22.5034L31.0883 13.066L20.9668 26.5H32.103L36.7834 20.1982L41.7866 26.5H51.1474L41.7866 13.7348L49.6948 3.86117e-07H41.7866L36.7834 7.91768L32.103 3.86117e-07Z" fill="url(#paint2_linear_0_61)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_61" x1="0" y1="13.25" x2="12.5139" y2="13.25" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E53935"/>
+<stop offset="1" stop-color="#E35D5B"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_61" x1="13.618" y1="0" x2="13.618" y2="17.6667" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F46B45"/>
+<stop offset="1" stop-color="#EEA849"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_61" x1="20.9668" y1="13.25" x2="51.1474" y2="13.25" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFB75E"/>
+<stop offset="1" stop-color="#ED8F03"/>
+</linearGradient>
+</defs>
+</svg>
